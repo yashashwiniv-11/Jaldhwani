@@ -1,0 +1,8 @@
+﻿flask==3.1.0
+gunicorn==23.0.0
+onnxruntime==1.20.1
+librosa==0.10.2.post1
+scipy==1.14.1
+numpy==1.26.4
+matplotlib==3.9.2
+soundfile==0.12.1
