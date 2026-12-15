@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JalDhwani — Acoustic Water Pipeline Leak Detection</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans">
+  <header class="border-b border-slate-800 bg-slate-900/80 backdrop-blur sticky top-0 z-10">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-sky-400 tracking-tight">JalDhwani AI</h1>
+        <p class="text-xs text-slate-400">Explainable Multi-Task Deep Learning for Acoustic Water Pipeline Fault Classification</p>
+      </div>
+      <span class="px-3 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
+        ONNX Runtime CPU • MobileNetV3-Small (4.12 MB)
+      </span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8 space-y-8">
+    <!-- Upload & Noise Robustness Card -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-lg font-semibold text-white mb-1">1. Acoustic Pipe Diagnostics & Noise-Robustness Stress Test</h2>
+      <p class="text-sm text-slate-400 mb-5">Upload a hydrophone <code class="text-sky-300">.raw</code> (8 kHz) or <code class="text-sky-300">.wav</code> pipe recording and test model stability under simulated urban traffic rumble.</p>
+
+      <form id="predictForm" class="grid md:grid-cols-3 gap-4 items-end">
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Pipeline Sensor Recording (.raw / .wav)</label>
+          <input type="file" id="audioFile" name="audio" accept=".raw,.wav" required
+                 class="w-full text-sm text-slate-300 file:mr-3 file:py-2 file:px-4 file:rounded-lg file:border-0 file:bg-sky-600 file:text-white hover:file:bg-sky-500 bg-slate-950 border border-slate-700 rounded-lg p-1.5" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-300 mb-1.5">Environment Noise Stress Level (SNR)</label>
+          <select id="snrSelect" name="snr" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2.5 text-sm text-slate-200">
+            <option value="clean">Clean Filtered Signal (Baseline)</option>
+            <option value="20">Light Street Traffic (+20 dB SNR)</option>
+            <option value="10">Moderate Urban Rumble (+10 dB SNR)</option>
+            <option value="0">Heavy Traffic & Pump Hum (0 dB SNR)</option>
+          </select>
+        </div>
+        <button type="submit" id="submitBtn"
+                class="w-full bg-sky-500 hover:bg-sky-400 text-slate-950 font-semibold py-2.5 px-5 rounded-lg transition shadow-lg shadow-sky-500/20">
+          Analyze Acoustic Signature
+        </button>
+      </form>
+
+      <!-- Live Prediction Results -->
+      <div id="resultBox" class="hidden mt-8 pt-6 border-t border-slate-800 space-y-6">
+        <div class="grid sm:grid-cols-4 gap-4">
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">Detected Fault Type</div>
+            <div id="resFault" class="text-xl font-bold text-sky-400 mt-1">—</div>
+            <div id="resConf" class="text-xs text-slate-400 mt-1">Confidence: —</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">Flow / Severity Head</div>
+            <div id="resSev" class="text-base font-semibold text-amber-400 mt-1">—</div>
+            <div id="resSevConf" class="text-xs text-slate-400 mt-1">Confidence: —</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">CPU Inference Latency</div>
+            <div id="resLatency" class="text-xl font-bold text-emerald-400 mt-1">— ms</div>
+            <div id="resSnr" class="text-xs text-slate-400 mt-1">—</div>
+          </div>
+          <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+            <div class="text-xs text-slate-400">Maintenance Triage Action</div>
+            <div id="resAction" class="text-xs text-slate-200 mt-1 leading-relaxed">—</div>
+          </div>
+        </div>
+
+        <!-- Class Probability Distribution -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">5-Class Acoustic Fault Probability Distribution</h3>
+          <div id="probBars" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Generated Signal & Spectral Saliency Plot -->
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <img id="resPlot" src="" alt="Acoustic Spectrogram & Saliency" class="w-full rounded-lg" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Comparison & Explainability Section -->
+    <section class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+      <div>
+        <h2 class="text-lg font-semibold text-white">2. Model Benchmark & Explainable AI Artifacts (Test Set Evaluation)</h2>
+        <p class="text-sm text-slate-400">Evaluated on leak-free recording-level splits from the Mendeley Hydro-Acoustic Pipe Distribution Dataset.</p>
+      </div>
+
+      {% if comparison %}
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-slate-400 text-xs uppercase">
+              <th class="py-3 px-4">Architecture</th>
+              <th class="py-3 px-4">Accuracy</th>
+              <th class="py-3 px-4">Precision</th>
+              <th class="py-3 px-4">Recall</th>
+              <th class="py-3 px-4">F1-Score</th>
+              <th class="py-3 px-4">ROC-AUC</th>
+              <th class="py-3 px-4">Size</th>
+              <th class="py-3 px-4">CPU Latency</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-800/70">
+            {% for model_name, m in comparison.items() %}
+            <tr class="{% if 'MobileNet' in model_name %}bg-sky-500/10 text-sky-200 font-medium{% else %}text-slate-300{% endif %}">
+              <td class="py-3 px-4">{{ model_name }}</td>
+              <td class="py-3 px-4">{{ m['Accuracy (%)'] }}%</td>
+              <td class="py-3 px-4">{{ m['Precision (%)'] }}%</td>
+              <td class="py-3 px-4">{{ m['Recall (%)'] }}%</td>
+              <td class="py-3 px-4">{{ m['F1-Score (%)'] }}%</td>
+              <td class="py-3 px-4">{{ m['ROC-AUC (%)'] }}%</td>
+              <td class="py-3 px-4">{{ m['Size (MB)'] }} MB</td>
+              <td class="py-3 px-4">{{ m['CPU Latency (ms)'] }} ms</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-medium text-slate-300 mb-2">Grad-CAM Frequency-Band Explanations</h3>
+          <img src="/static/gradcam_examples.png" alt="Grad-CAM Examples" class="w-full rounded-lg" />
+        </div>
+        <div class="bg-slate-950 border border-slate-800 rounded-xl p-4">
+          <h3 class="text-sm font-medium text-slate-300 mb-2">Multi-Task Confusion Matrices</h3>
+          <img src="/static/confusion_matrices.png" alt="Confusion Matrices" class="w-full rounded-lg" />
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    document.getElementById("predictForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("submitBtn");
+      btn.textContent = "Running ONNX Inference...";
+      btn.disabled = true;
+
+      const formData = new FormData();
+      formData.append("audio", document.getElementById("audioFile").files[0]);
+      formData.append("snr", document.getElementById("snrSelect").value);
+
+      try {
+        const res = await fetch("/predict", { method: "POST", body: formData });
+        const data = await res.json();
+        if (data.error) { alert(data.error); return; }
+
+        document.getElementById("resultBox").classList.remove("hidden");
+        document.getElementById("resFault").textContent = data.fault_type;
+        document.getElementById("resFault").className = data.fault_type === "No Leak"
+          ? "text-xl font-bold text-emerald-400 mt-1"
+          : "text-xl font-bold text-rose-400 mt-1";
+        document.getElementById("resConf").textContent = `Confidence: ${data.fault_confidence}%`;
+        document.getElementById("resSev").textContent = data.severity;
+        document.getElementById("resSevConf").textContent = `Confidence: ${data.severity_confidence}%`;
+        document.getElementById("resLatency").textContent = `${data.latency_ms} ms`;
+        document.getElementById("resSnr").textContent = data.snr_mode;
+        document.getElementById("resAction").textContent = data.recommended_action;
+        document.getElementById("resPlot").src = "data:image/png;base64," + data.plot_b64;
+
+        const bars = document.getElementById("probBars");
+        bars.innerHTML = "";
+        Object.entries(data.fault_probs).forEach(([cls, pct]) => {
+          bars.innerHTML += `
+            <div>
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-300">${cls}</span>
+                <span class="text-slate-400">${pct}%</span>
+              </div>
+              <div class="w-full bg-slate-800 rounded-full h-2">
+                <div class="bg-sky-500 h-2 rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>`;
+        });
+      } finally {
+        btn.textContent = "Analyze Acoustic Signature";
+        btn.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

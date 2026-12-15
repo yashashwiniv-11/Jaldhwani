@@ -1,0 +1,30 @@
+{
+  "1D-2D Baseline CNN": {
+    "Accuracy (%)": 10.76,
+    "Precision (%)": 3.72,
+    "Recall (%)": 10.76,
+    "F1-Score (%)": 5.33,
+    "ROC-AUC (%)": 44.48,
+    "Size (MB)": 0.09,
+    "CPU Latency (ms)": 6.57
+  },
+  "ResNet-18 (2D-CNN)": {
+    "Accuracy (%)": 81.83,
+    "Precision (%)": 83.23,
+    "Recall (%)": 81.83,
+    "F1-Score (%)": 81.7,
+    "ROC-AUC (%)": 96.1,
+    "Size (MB)": 42.7,
+    "CPU Latency (ms)": 25.04
+  },
+  "Multi-Task MobileNetV3-Small": {
+    "Accuracy (%)": 75.07,
+    "Precision (%)": 81.35,
+    "Recall (%)": 75.07,
+    "F1-Score (%)": 75.63,
+    "ROC-AUC (%)": 92.31,
+    "Size (MB)": 4.24,
+    "CPU Latency (ms)": 8.55,
+    "Severity Acc (%)": 28.63
+  }
+}
