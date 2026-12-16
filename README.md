@@ -22,3 +22,17 @@ End-to-end, edge-ready acoustic diagnostic system that detects and classifies un
 
 ## Dataset
 Dataset of Leak Simulations in Experimental Testbed Water Distribution System (Aghashahi et al., Mendeley Data, DOI: 10.17632/tbrnp6vrnj.1).
+
+## Dashboard & Diagnostic Previews
+
+| Circumferential Crack Detection | Orifice Leak Detection |
+| :---: | :---: |
+| ![Circumferential Crack](static/circumferential_crack.png) | ![Orifice Leak](static/orifice_leak.png) |
+
+| Gasket Leak Detection | Normal Baseline (No Leak) |
+| :---: | :---: |
+| ![Gasket Leak](static/gasket_leak.png) | ![No Leak](static/no_leak.png) |
+
+| Signal Waveform, Log-Mel Spectrogram & Spectral Saliency |
+| :---: |
+| ![Spectrogram and Saliency](static/no_leak_spectrogram.png) |
