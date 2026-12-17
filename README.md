@@ -40,7 +40,3 @@ Dataset of Leak Simulations in Experimental Testbed Water Distribution System (A
 ## System Architecture
 
 ![JalDhwani Architecture](static/architecture.png)
-
-## System Architecture
-
-![JalDhwani Architecture](static/architecture.png)
