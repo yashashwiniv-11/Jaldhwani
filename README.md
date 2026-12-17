@@ -36,3 +36,7 @@ Dataset of Leak Simulations in Experimental Testbed Water Distribution System (A
 | Signal Waveform, Log-Mel Spectrogram & Spectral Saliency |
 | :---: |
 | ![Spectrogram and Saliency](static/no_leak_spectrogram.png) |
+
+## System Architecture
+
+![JalDhwani Architecture](static/architecture.png)
